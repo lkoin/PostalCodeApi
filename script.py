@@ -1,7 +1,10 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import csv
+import os
 
 app = Flask(__name__)
+CORS(app)
 
 postal_data = {}
 with open('kody.csv', encoding='utf-8') as f:
@@ -17,12 +20,11 @@ with open('kody.csv', encoding='utf-8') as f:
             postal_data[kod] = []
         postal_data[kod].append(dane)
 
-
-@app.route('/ping', methods=['GET'])
+@app.route('/ping')
 def ping():
     return {"status": "ok"}, 200
 
-@app.route('/kod', methods=['GET'])
+@app.route('/kod')
 def get_city_info():
     kod = request.args.get('kod')
     if not kod:
@@ -33,4 +35,5 @@ def get_city_info():
     return jsonify(dane)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)

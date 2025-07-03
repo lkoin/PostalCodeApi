@@ -17,6 +17,11 @@ with open('kody.csv', encoding='utf-8') as f:
             postal_data[kod] = []
         postal_data[kod].append(dane)
 
+
+@app.route('/ping', methods=['GET'])
+def ping():
+    return {"status": "ok"}, 200
+
 @app.route('/kod', methods=['GET'])
 def get_city_info():
     kod = request.args.get('kod')

@@ -7,18 +7,27 @@ app = Flask(__name__)
 CORS(app)
 
 postal_data = {}
+postal_data_latlong = {}
+
 with open('kody.csv', encoding='utf-8') as f:
     reader = csv.DictReader(f)
     for row in reader:
         kod = row['zipcode']
-        dane = {
+
+        dane_podstawowe = {
             "miasto": row['place'],
             "wojewodztwo": row['state'],
             "powiat": row['province'],
         }
-        if kod not in postal_data:
-            postal_data[kod] = []
-        postal_data[kod].append(dane)
+
+        dane_z_longlat = {
+            **dane_podstawowe,
+            "longitude": row['longitude'],
+            "latitude": row['latitude'],
+        }
+
+        postal_data.setdefault(kod, []).append(dane_podstawowe)
+        postal_data_latlong.setdefault(kod, []).append(dane_z_longlat)
 
 @app.route('/ping')
 def ping():
@@ -30,6 +39,16 @@ def get_city_info():
     if not kod:
         return jsonify({"error": "Brak kodu"}), 400
     dane = postal_data.get(kod)
+    if not dane:
+        return jsonify({"error": "Kod nieznany"}), 404
+    return jsonify(dane)
+
+@app.route('/kod/latlang')
+def get_city_info_with_coords():
+    kod = request.args.get('kod')
+    if not kod:
+        return jsonify({"error": "Brak kodu"}), 400
+    dane = postal_data_latlong.get(kod)
     if not dane:
         return jsonify({"error": "Kod nieznany"}), 404
     return jsonify(dane)
